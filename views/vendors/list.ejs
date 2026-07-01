@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Vendors (Fabric Suppliers)</h3>
+  <a href="/vendors/new" class="btn btn-dark">+ New Vendor</a>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %>
+<div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<div class="table-responsive p-2">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Code</th><th>Name</th><th>Contact</th><th>Phone</th><th>Terms</th><th>Status</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% vendors.forEach(function(v){ %>
+      <tr>
+        <td><%= v.vendorCode %></td>
+        <td><%= v.name %></td>
+        <td><%= v.contactPerson || '-' %></td>
+        <td><%= v.phone || '-' %></td>
+        <td><%= v.paymentTermsDays %> days</td>
+        <td>
+          <% if (v.active) { %><span class="badge bg-success">Active</span>
+          <% } else { %><span class="badge bg-secondary">Inactive</span><% } %>
+        </td>
+        <td>
+          <a href="/vendors/<%= v._id %>/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <form action="/vendors/<%= v._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete vendor <%= v.name %>? This cannot be undone.');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+      <% if (vendors.length === 0) { %>
+      <tr><td colspan="7" class="text-muted text-center py-4">No vendors yet. Click "New Vendor" to add your first fabric supplier.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

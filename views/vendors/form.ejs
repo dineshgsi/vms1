@@ -1,0 +1,62 @@
+<%- include('../partials/header') %>
+
+<h3 class="mb-4"><%= vendor ? 'Edit Vendor' : 'New Vendor' %></h3>
+
+<form method="POST" action="<%= vendor ? '/vendors/' + vendor._id + '?_method=PUT' : '/vendors' %>" class="card card-kpi p-4">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Vendor Name *</label>
+      <input type="text" name="name" class="form-control" required value="<%= vendor ? vendor.name : '' %>">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">GSTIN</label>
+      <input type="text" name="gstin" class="form-control" value="<%= vendor ? vendor.gstin : '' %>">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Contact Person</label>
+      <input type="text" name="contactPerson" class="form-control" value="<%= vendor ? vendor.contactPerson : '' %>">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Phone</label>
+      <input type="text" name="phone" class="form-control" value="<%= vendor ? vendor.phone : '' %>">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Email</label>
+      <input type="email" name="email" class="form-control" value="<%= vendor ? vendor.email : '' %>">
+    </div>
+    <div class="col-12">
+      <label class="form-label">Address</label>
+      <textarea name="address" class="form-control" rows="2"><%= vendor ? vendor.address : '' %></textarea>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Bank Name</label>
+      <input type="text" name="bankName" class="form-control" value="<%= vendor ? vendor.bankName : '' %>">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Account Number</label>
+      <input type="text" name="bankAccountNumber" class="form-control" value="<%= vendor ? vendor.bankAccountNumber : '' %>">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">IFSC</label>
+      <input type="text" name="bankIFSC" class="form-control" value="<%= vendor ? vendor.bankIFSC : '' %>">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Payment Terms (days)</label>
+      <input type="number" name="paymentTermsDays" class="form-control" value="<%= vendor ? vendor.paymentTermsDays : 30 %>">
+    </div>
+    <% if (vendor) { %>
+    <div class="col-md-4 d-flex align-items-end">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="active" id="active" <%= vendor.active ? 'checked' : '' %>>
+        <label class="form-check-label" for="active">Active</label>
+      </div>
+    </div>
+    <% } %>
+  </div>
+  <div class="mt-4">
+    <button type="submit" class="btn btn-dark">Save Vendor</button>
+    <a href="/vendors" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

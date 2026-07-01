@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Goods Receipt Notes (GRN)</h3>
+  <a href="/grns/new" class="btn btn-dark">+ New GRN</a>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %>
+<div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<div class="table-responsive p-2">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>GRN No.</th><th>Date</th><th>PO No.</th><th>Vendor</th><th class="text-end">Amount</th><th>QC Status</th><th></th></tr></thead>
+    <tbody>
+      <% grns.forEach(function(g){ %>
+      <tr>
+        <td><%= g.grnNumber %></td>
+        <td><%= g.grnDate.toLocaleDateString('en-IN') %></td>
+        <td><%= g.purchaseOrder ? g.purchaseOrder.poNumber : '-' %></td>
+        <td><%= g.vendor ? g.vendor.name : '-' %></td>
+        <td class="text-end">₹<%= g.totalAmount.toLocaleString('en-IN') %></td>
+        <td>
+          <% const qcMap = {Pending:'bg-secondary',Passed:'bg-success',Failed:'bg-danger',Partial:'bg-warning text-dark'}; %>
+          <span class="badge <%= qcMap[g.qcStatus] %>"><%= g.qcStatus %></span>
+        </td>
+        <td>
+          <a href="/grns/<%= g._id %>" class="btn btn-sm btn-outline-secondary">View</a>
+          <a href="/grns/<%= g._id %>/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <form action="/grns/<%= g._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete GRN <%= g.grnNumber %>? This cannot be undone.');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+      <% if (grns.length === 0) { %>
+      <tr><td colspan="7" class="text-muted text-center py-4">No GRNs recorded yet.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

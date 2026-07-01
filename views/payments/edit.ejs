@@ -1,0 +1,49 @@
+<%- include('../partials/header') %>
+
+<h3 class="mb-4">Edit Payment — <%= payment.paymentRef %></h3>
+
+<form method="POST" action="/payments/<%= payment._id %>?_method=PUT" class="card card-kpi p-4">
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <label class="form-label">Invoice</label>
+      <input type="text" class="form-control" value="<%= payment.invoice.invoiceNumber %> — <%= payment.vendor.name %>" disabled>
+      <div class="form-text">Invoice link cannot be changed. Delete and re-create if it was linked wrong.</div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Payment Date</label>
+      <input type="date" name="paymentDate" class="form-control" value="<%= payment.paymentDate.toISOString().split('T')[0] %>">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Amount *</label>
+      <input type="number" step="0.01" name="amount" class="form-control" required value="<%= payment.amount %>">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Mode</label>
+      <select name="mode" class="form-select">
+        <% ['NEFT','RTGS','Cheque','UPI','Cash'].forEach(function(m){ %>
+        <option <%= payment.mode === m ? 'selected' : '' %>><%= m %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">UTR / Ref Number</label>
+      <input type="text" name="utrNumber" class="form-control" value="<%= payment.utrNumber %>">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Paid By</label>
+      <input type="text" name="paidBy" class="form-control" value="<%= payment.paidBy %>">
+    </div>
+  </div>
+
+  <div class="alert alert-warning">Changing the amount will automatically adjust the invoice's outstanding balance.</div>
+
+  <div class="mb-3">
+    <label class="form-label">Remarks</label>
+    <textarea name="remarks" class="form-control" rows="2"><%= payment.remarks %></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-dark">Save Changes</button>
+  <a href="/payments" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,116 @@
+<%- include('../partials/header') %>
+
+<h3 class="mb-4">Edit GRN — <%= grn.grnNumber %></h3>
+
+<form method="POST" action="/grns/<%= grn._id %>?_method=PUT" class="card card-kpi p-4">
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <label class="form-label">Purchase Order</label>
+      <input type="text" class="form-control" value="<%= grn.purchaseOrder.poNumber %> — <%= grn.vendor.name %>" disabled>
+      <div class="form-text">PO cannot be changed on an existing GRN. Delete and re-create if it was linked wrong.</div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">GRN Date</label>
+      <input type="date" name="grnDate" class="form-control" value="<%= grn.grnDate.toISOString().split('T')[0] %>">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">QC Status</label>
+      <select name="qcStatus" class="form-select">
+        <% ['Pending','Passed','Failed','Partial'].forEach(function(s){ %>
+        <option <%= grn.qcStatus === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-1">
+      <label class="form-label">Tax %</label>
+      <input type="number" step="0.01" name="taxPercent" id="taxPercent" class="form-control" value="<%= grn.taxPercent %>">
+    </div>
+  </div>
+
+  <h6 class="mt-4">Items Received</h6>
+  <table class="table table-sm" id="itemsTable">
+    <thead><tr><th>Fabric Type</th><th>Received Qty</th><th>Unit</th><th>Rate</th><th>Amount</th><th></th></tr></thead>
+    <tbody id="itemsBody">
+      <% grn.items.forEach(function(it){ %>
+      <tr>
+        <td><input type="text" name="fabricType" class="form-control form-control-sm" value="<%= it.fabricType %>"></td>
+        <td><input type="number" step="0.01" name="receivedQty" class="form-control form-control-sm qty-input" value="<%= it.receivedQty %>"></td>
+        <td><input type="text" name="unit" class="form-control form-control-sm" value="<%= it.unit %>"></td>
+        <td><input type="number" step="0.01" name="rate" class="form-control form-control-sm rate-input" value="<%= it.rate %>"></td>
+        <td><input type="text" class="form-control form-control-sm amount-display" readonly value="<%= it.amount %>"></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger remove-row">×</button></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <button type="button" id="addRow" class="btn btn-sm btn-outline-dark mb-3">+ Add Line</button>
+
+  <div class="card bg-light p-3 mb-3" style="max-width:320px;">
+    <div class="d-flex justify-content-between"><span>Basic Total:</span><strong id="basicTotalDisplay">₹<%= grn.totalAmount.toFixed(2) %></strong></div>
+    <div class="d-flex justify-content-between"><span>Tax:</span><strong id="taxAmountDisplay">₹<%= grn.taxAmount.toFixed(2) %></strong></div>
+    <hr class="my-1">
+    <div class="d-flex justify-content-between"><span>Grand Total (should match invoice):</span><strong id="grandTotalDisplay">₹<%= grn.grandTotal.toFixed(2) %></strong></div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Remarks</label>
+    <textarea name="remarks" class="form-control" rows="2"><%= grn.remarks %></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-dark">Save Changes</button>
+  <a href="/grns" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+<script>
+  const itemsBody = document.getElementById('itemsBody');
+
+  function rowTemplate() {
+    return `<tr>
+      <td><input type="text" name="fabricType" class="form-control form-control-sm"></td>
+      <td><input type="number" step="0.01" name="receivedQty" class="form-control form-control-sm qty-input"></td>
+      <td><input type="text" name="unit" class="form-control form-control-sm" value="MTR"></td>
+      <td><input type="number" step="0.01" name="rate" class="form-control form-control-sm rate-input"></td>
+      <td><input type="text" class="form-control form-control-sm amount-display" readonly></td>
+      <td><button type="button" class="btn btn-sm btn-outline-danger remove-row">×</button></td>
+    </tr>`;
+  }
+
+  document.getElementById('addRow').addEventListener('click', () => {
+    itemsBody.insertAdjacentHTML('beforeend', rowTemplate());
+  });
+
+  itemsBody.addEventListener('click', (e) => {
+    if (e.target.classList.contains('remove-row')) {
+      e.target.closest('tr').remove();
+    }
+  });
+
+  itemsBody.addEventListener('input', (e) => {
+    if (e.target.classList.contains('qty-input') || e.target.classList.contains('rate-input')) {
+      const row = e.target.closest('tr');
+      const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
+      const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+      row.querySelector('.amount-display').value = (qty * rate).toFixed(2);
+    }
+    recalcTotals();
+  });
+
+  function recalcTotals() {
+    let basicTotal = 0;
+    itemsBody.querySelectorAll('tr').forEach(row => {
+      const qty = parseFloat(row.querySelector('.qty-input')?.value) || 0;
+      const rate = parseFloat(row.querySelector('.rate-input')?.value) || 0;
+      basicTotal += qty * rate;
+    });
+    const taxPercent = parseFloat(document.getElementById('taxPercent').value) || 0;
+    const taxAmount = basicTotal * taxPercent / 100;
+    const grandTotal = basicTotal + taxAmount;
+    document.getElementById('basicTotalDisplay').textContent = '₹' + basicTotal.toFixed(2);
+    document.getElementById('taxAmountDisplay').textContent = '₹' + taxAmount.toFixed(2);
+    document.getElementById('grandTotalDisplay').textContent = '₹' + grandTotal.toFixed(2);
+  }
+
+  document.getElementById('taxPercent').addEventListener('input', recalcTotals);
+</script>
+
+<%- include('../partials/footer') %>

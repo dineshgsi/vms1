@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between">
+  <h3><%= po.poNumber %></h3>
+  <a href="/pos/<%= po._id %>/edit" class="btn btn-outline-secondary">Edit</a>
+</div>
+
+<div class="card card-kpi p-4 mb-3">
+  <div class="row">
+    <div class="col-md-3"><strong>Vendor:</strong> <%= po.vendor.name %></div>
+    <div class="col-md-3"><strong>PO Date:</strong> <%= po.poDate.toLocaleDateString('en-IN') %></div>
+    <div class="col-md-3"><strong>Buyer:</strong> <%= po.buyerRef || '-' %></div>
+    <div class="col-md-3"><strong>Status:</strong> <%= po.status %></div>
+  </div>
+</div>
+
+<div class="table-responsive p-2 mb-3">
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Fabric</th><th>Quality</th><th>Qty</th><th>Unit</th><th>Rate</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>
+      <% po.items.forEach(function(it){ %>
+      <tr>
+        <td><%= it.fabricType %></td><td><%= it.quality %></td><td><%= it.quantity %></td>
+        <td><%= it.unit %></td><td>₹<%= it.rate %></td><td class="text-end">₹<%= it.amount.toLocaleString('en-IN') %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+    <tfoot>
+      <tr><th colspan="5" class="text-end">Basic Total</th><th class="text-end">₹<%= po.totalAmount.toLocaleString('en-IN') %></th></tr>
+      <tr><th colspan="5" class="text-end">Tax (<%= po.taxPercent %>%)</th><th class="text-end">₹<%= po.taxAmount.toLocaleString('en-IN') %></th></tr>
+      <tr><th colspan="5" class="text-end">Grand Total</th><th class="text-end">₹<%= po.grandTotal.toLocaleString('en-IN') %></th></tr>
+    </tfoot>
+  </table>
+</div>
+
+<a href="/pos" class="btn btn-outline-secondary">Back to list</a>
+
+<%- include('../partials/footer') %>

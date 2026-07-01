@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+
+<h3 class="mb-4">Edit Invoice — <%= invoice.invoiceNumber %></h3>
+
+<form method="POST" action="/invoices/<%= invoice._id %>?_method=PUT" class="card card-kpi p-4">
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <label class="form-label">Linked GRN</label>
+      <input type="text" class="form-control" value="<%= invoice.grn.grnNumber %> — <%= invoice.vendor.name %>" disabled>
+      <div class="form-text">GRN link cannot be changed. Delete and re-create if it was linked wrong.</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Vendor Invoice Number *</label>
+      <input type="text" name="invoiceNumber" class="form-control" required value="<%= invoice.invoiceNumber %>">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Invoice Date</label>
+      <input type="date" name="invoiceDate" class="form-control" value="<%= invoice.invoiceDate.toISOString().split('T')[0] %>">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Due Date</label>
+      <input type="date" name="dueDate" class="form-control" value="<%= invoice.dueDate.toISOString().split('T')[0] %>">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Basic Amount *</label>
+      <input type="number" step="0.01" name="basicAmount" class="form-control" required value="<%= invoice.basicAmount %>">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Tax (GST) Amount</label>
+      <input type="number" step="0.01" name="taxAmount" class="form-control" value="<%= invoice.taxAmount %>">
+    </div>
+  </div>
+
+  <% if (invoice.paidAmount > 0) { %>
+  <div class="alert alert-warning">This invoice already has ₹<%= invoice.paidAmount.toLocaleString('en-IN') %> paid against it. Changing the amount will change the outstanding balance.</div>
+  <% } %>
+
+  <div class="mb-3">
+    <label class="form-label">Remarks</label>
+    <textarea name="remarks" class="form-control" rows="2"><%= invoice.remarks %></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-dark">Save Changes</button>
+  <a href="/invoices" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+<%- include('../partials/footer') %>

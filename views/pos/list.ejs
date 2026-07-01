@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Fabric Purchase Orders</h3>
+  <a href="/pos/new" class="btn btn-dark">+ New PO</a>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %>
+<div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<div class="table-responsive p-2">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr><th>PO No.</th><th>Date</th><th>Vendor</th><th>Buyer</th><th class="text-end">Basic</th><th class="text-end">Grand Total</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% pos.forEach(function(p){ %>
+      <tr>
+        <td><%= p.poNumber %></td>
+        <td><%= p.poDate.toLocaleDateString('en-IN') %></td>
+        <td><%= p.vendor ? p.vendor.name : '-' %></td>
+        <td><%= p.buyerRef || '-' %></td>
+        <td class="text-end">₹<%= p.totalAmount.toLocaleString('en-IN') %></td>
+        <td class="text-end">₹<%= p.grandTotal.toLocaleString('en-IN') %></td>
+        <td>
+          <% const badgeMap = {Open:'bg-primary','Partially Received':'bg-warning text-dark',Closed:'bg-success',Cancelled:'bg-secondary'}; %>
+          <span class="badge <%= badgeMap[p.status] || 'bg-secondary' %>"><%= p.status %></span>
+        </td>
+        <td>
+          <a href="/pos/<%= p._id %>" class="btn btn-sm btn-outline-secondary">View</a>
+          <a href="/pos/<%= p._id %>/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <form action="/pos/<%= p._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete PO <%= p.poNumber %>? This cannot be undone.');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+      <% if (pos.length === 0) { %>
+      <tr><td colspan="8" class="text-muted text-center py-4">No purchase orders yet.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

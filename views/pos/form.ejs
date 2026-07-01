@@ -1,0 +1,139 @@
+<%- include('../partials/header') %>
+
+<h3 class="mb-4"><%= po ? 'Edit Purchase Order' : 'New Purchase Order' %></h3>
+
+<form method="POST" action="<%= po ? '/pos/' + po._id + '?_method=PUT' : '/pos' %>" class="card card-kpi p-4">
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <label class="form-label">Vendor *</label>
+      <select name="vendor" class="form-select" required>
+        <option value="">Select vendor</option>
+        <% vendors.forEach(function(v){ %>
+        <option value="<%= v._id %>" <%= (po && po.vendor && po.vendor.toString() === v._id.toString()) ? 'selected' : '' %>><%= v.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">PO Date</label>
+      <input type="date" name="poDate" class="form-control" value="<%= po ? po.poDate.toISOString().split('T')[0] : new Date().toISOString().split('T')[0] %>">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Buyer</label>
+      <input type="text" name="buyerRef" class="form-control" placeholder="e.g. M&S" value="<%= po ? po.buyerRef : '' %>">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Style Ref</label>
+      <input type="text" name="styleRef" class="form-control" value="<%= po ? po.styleRef : '' %>">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">GST / Tax %</label>
+      <input type="number" step="0.01" name="taxPercent" id="taxPercent" class="form-control" value="<%= po ? po.taxPercent : 0 %>">
+    </div>
+  </div>
+
+  <% if (po) { %>
+  <div class="mb-3">
+    <label class="form-label">Status</label>
+    <select name="status" class="form-select" style="max-width:250px;">
+      <% ['Open','Partially Received','Closed','Cancelled'].forEach(function(s){ %>
+      <option value="<%= s %>" <%= po.status === s ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+  </div>
+  <% } %>
+
+  <h6 class="mt-4">Fabric Line Items</h6>
+  <table class="table table-sm" id="itemsTable">
+    <thead>
+      <tr><th>Fabric Type</th><th>Quality</th><th>Qty</th><th>Unit</th><th>Rate</th><th>Amount</th><th></th></tr>
+    </thead>
+    <tbody id="itemsBody">
+      <% const items = (po && po.items && po.items.length) ? po.items : [{}]; %>
+      <% items.forEach(function(it){ %>
+      <tr>
+        <td><input type="text" name="fabricType" class="form-control form-control-sm" value="<%= it.fabricType || '' %>"></td>
+        <td><input type="text" name="quality" class="form-control form-control-sm" value="<%= it.quality || '' %>"></td>
+        <td><input type="number" step="0.01" name="quantity" class="form-control form-control-sm qty-input" value="<%= it.quantity || '' %>"></td>
+        <td><input type="text" name="unit" class="form-control form-control-sm" value="<%= it.unit || 'MTR' %>"></td>
+        <td><input type="number" step="0.01" name="rate" class="form-control form-control-sm rate-input" value="<%= it.rate || '' %>"></td>
+        <td><input type="text" class="form-control form-control-sm amount-display" readonly value="<%= it.amount || '' %>"></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger remove-row">×</button></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <button type="button" id="addRow" class="btn btn-sm btn-outline-dark mb-3">+ Add Line</button>
+
+  <div class="card bg-light p-3 mb-3" style="max-width:320px;">
+    <div class="d-flex justify-content-between"><span>Basic Total:</span><strong id="basicTotalDisplay">₹<%= po ? po.totalAmount.toFixed(2) : '0.00' %></strong></div>
+    <div class="d-flex justify-content-between"><span>Tax:</span><strong id="taxAmountDisplay">₹<%= po ? po.taxAmount.toFixed(2) : '0.00' %></strong></div>
+    <hr class="my-1">
+    <div class="d-flex justify-content-between"><span>Grand Total (should match invoice):</span><strong id="grandTotalDisplay">₹<%= po ? po.grandTotal.toFixed(2) : '0.00' %></strong></div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Remarks</label>
+    <textarea name="remarks" class="form-control" rows="2"><%= po ? po.remarks : '' %></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-dark">Save PO</button>
+  <a href="/pos" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+<script>
+  const itemsBody = document.getElementById('itemsBody');
+
+  function rowTemplate() {
+    return `<tr>
+      <td><input type="text" name="fabricType" class="form-control form-control-sm"></td>
+      <td><input type="text" name="quality" class="form-control form-control-sm"></td>
+      <td><input type="number" step="0.01" name="quantity" class="form-control form-control-sm qty-input"></td>
+      <td><input type="text" name="unit" class="form-control form-control-sm" value="MTR"></td>
+      <td><input type="number" step="0.01" name="rate" class="form-control form-control-sm rate-input"></td>
+      <td><input type="text" class="form-control form-control-sm amount-display" readonly></td>
+      <td><button type="button" class="btn btn-sm btn-outline-danger remove-row">×</button></td>
+    </tr>`;
+  }
+
+  document.getElementById('addRow').addEventListener('click', () => {
+    itemsBody.insertAdjacentHTML('beforeend', rowTemplate());
+  });
+
+  itemsBody.addEventListener('click', (e) => {
+    if (e.target.classList.contains('remove-row')) {
+      e.target.closest('tr').remove();
+    }
+  });
+
+  itemsBody.addEventListener('input', (e) => {
+    if (e.target.classList.contains('qty-input') || e.target.classList.contains('rate-input')) {
+      const row = e.target.closest('tr');
+      const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
+      const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+      row.querySelector('.amount-display').value = (qty * rate).toFixed(2);
+    }
+    recalcTotals();
+  });
+
+  function recalcTotals() {
+    let basicTotal = 0;
+    itemsBody.querySelectorAll('tr').forEach(row => {
+      const qty = parseFloat(row.querySelector('.qty-input')?.value) || 0;
+      const rate = parseFloat(row.querySelector('.rate-input')?.value) || 0;
+      basicTotal += qty * rate;
+    });
+    const taxPercent = parseFloat(document.getElementById('taxPercent').value) || 0;
+    const taxAmount = basicTotal * taxPercent / 100;
+    const grandTotal = basicTotal + taxAmount;
+    document.getElementById('basicTotalDisplay').textContent = '₹' + basicTotal.toFixed(2);
+    document.getElementById('taxAmountDisplay').textContent = '₹' + taxAmount.toFixed(2);
+    document.getElementById('grandTotalDisplay').textContent = '₹' + grandTotal.toFixed(2);
+  }
+
+  document.getElementById('taxPercent').addEventListener('input', recalcTotals);
+  document.getElementById('addRow').addEventListener('click', () => {
+    setTimeout(recalcTotals, 0);
+  });
+</script>
+
+<%- include('../partials/footer') %>

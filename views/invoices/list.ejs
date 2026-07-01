@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Vendor Invoices</h3>
+  <a href="/invoices/new" class="btn btn-dark">+ Record Invoice</a>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %>
+<div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<div class="table-responsive p-2">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Invoice #</th><th>Vendor</th><th>Due Date</th><th class="text-end">Amount</th><th>Balance</th><th>Match</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <% invoices.forEach(function(inv){ %>
+      <tr>
+        <td><%= inv.invoiceNumber %></td>
+        <td><%= inv.vendor ? inv.vendor.name : '-' %></td>
+        <td><%= inv.dueDate.toLocaleDateString('en-IN') %></td>
+        <td class="text-end">₹<%= inv.totalAmount.toLocaleString('en-IN') %></td>
+        <td class="text-end">₹<%= (inv.totalAmount - inv.paidAmount).toLocaleString('en-IN') %></td>
+        <td>
+          <% const matchMap = {Matched:'bg-success',Mismatch:'bg-danger','Not Checked':'bg-secondary'}; %>
+          <span class="badge <%= matchMap[inv.matchStatus] %>"><%= inv.matchStatus %></span>
+        </td>
+        <td>
+          <% const statusMap = {Unpaid:'bg-secondary','Partially Paid':'bg-warning text-dark',Paid:'bg-success',Disputed:'bg-danger'}; %>
+          <span class="badge <%= statusMap[inv.status] %>"><%= inv.status %></span>
+        </td>
+        <td>
+          <a href="/invoices/<%= inv._id %>" class="btn btn-sm btn-outline-secondary">View</a>
+          <a href="/invoices/<%= inv._id %>/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <form action="/invoices/<%= inv._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete invoice <%= inv.invoiceNumber %>? This cannot be undone.');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+      <% if (invoices.length === 0) { %>
+      <tr><td colspan="8" class="text-muted text-center py-4">No invoices recorded yet.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

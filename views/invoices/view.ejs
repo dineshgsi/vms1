@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+
+<h3><%= invoice.invoiceNumber %></h3>
+
+<div class="card card-kpi p-4 mb-3">
+  <div class="row mb-2">
+    <div class="col-md-3"><strong>Vendor:</strong> <%= invoice.vendor.name %></div>
+    <div class="col-md-3"><strong>PO:</strong> <%= invoice.purchaseOrder.poNumber %></div>
+    <div class="col-md-3"><strong>GRN:</strong> <%= invoice.grn.grnNumber %></div>
+    <div class="col-md-3"><strong>Due Date:</strong> <%= invoice.dueDate.toLocaleDateString('en-IN') %></div>
+  </div>
+  <div class="row mb-2">
+    <div class="col-md-3"><strong>Basic:</strong> ₹<%= invoice.basicAmount.toLocaleString('en-IN') %></div>
+    <div class="col-md-3"><strong>Tax:</strong> ₹<%= invoice.taxAmount.toLocaleString('en-IN') %></div>
+    <div class="col-md-3"><strong>Total:</strong> ₹<%= invoice.totalAmount.toLocaleString('en-IN') %></div>
+    <div class="col-md-3"><strong>Balance:</strong> ₹<%= (invoice.totalAmount - invoice.paidAmount).toLocaleString('en-IN') %></div>
+  </div>
+  <div class="row mb-2">
+    <div class="col-md-4"><strong>PO Grand Total:</strong> ₹<%= invoice.purchaseOrder.grandTotal.toLocaleString('en-IN') %></div>
+    <div class="col-md-4"><strong>GRN Grand Total:</strong> ₹<%= invoice.grn.grandTotal.toLocaleString('en-IN') %></div>
+    <div class="col-md-4"><strong>Invoice Total:</strong> ₹<%= invoice.totalAmount.toLocaleString('en-IN') %></div>
+  </div>
+  <div class="row">
+    <div class="col-md-12">
+      <strong>3-Way Match:</strong>
+      <% const matchMap = {Matched:'bg-success',Mismatch:'bg-danger','Not Checked':'bg-secondary'}; %>
+      <span class="badge <%= matchMap[invoice.matchStatus] %>"><%= invoice.matchStatus %></span>
+      <span class="text-muted"><%= invoice.matchRemarks %></span>
+    </div>
+  </div>
+</div>
+
+<a href="/invoices" class="btn btn-outline-secondary">Back to list</a>
+<a href="/invoices/<%= invoice._id %>/edit" class="btn btn-outline-secondary">Edit</a>
+<% if (invoice.status !== 'Paid') { %>
+<a href="/payments/new" class="btn btn-dark">Record Payment</a>
+<% } %>
+
+<%- include('../partials/footer') %>

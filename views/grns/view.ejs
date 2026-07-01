@@ -1,0 +1,32 @@
+<%- include('../partials/header') %>
+
+<h3><%= grn.grnNumber %></h3>
+
+<div class="card card-kpi p-4 mb-3">
+  <div class="row">
+    <div class="col-md-3"><strong>PO:</strong> <%= grn.purchaseOrder.poNumber %></div>
+    <div class="col-md-3"><strong>Vendor:</strong> <%= grn.vendor.name %></div>
+    <div class="col-md-3"><strong>Date:</strong> <%= grn.grnDate.toLocaleDateString('en-IN') %></div>
+    <div class="col-md-3"><strong>QC:</strong> <%= grn.qcStatus %></div>
+  </div>
+</div>
+
+<div class="table-responsive p-2 mb-3">
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Fabric</th><th>Received Qty</th><th>Unit</th><th>Rate</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>
+      <% grn.items.forEach(function(it){ %>
+      <tr><td><%= it.fabricType %></td><td><%= it.receivedQty %></td><td><%= it.unit %></td><td>₹<%= it.rate %></td><td class="text-end">₹<%= it.amount.toLocaleString('en-IN') %></td></tr>
+      <% }) %>
+    </tbody>
+    <tfoot>
+      <tr><th colspan="4" class="text-end">Basic Total</th><th class="text-end">₹<%= grn.totalAmount.toLocaleString('en-IN') %></th></tr>
+      <tr><th colspan="4" class="text-end">Tax (<%= grn.taxPercent %>%)</th><th class="text-end">₹<%= grn.taxAmount.toLocaleString('en-IN') %></th></tr>
+      <tr><th colspan="4" class="text-end">Grand Total</th><th class="text-end">₹<%= grn.grandTotal.toLocaleString('en-IN') %></th></tr>
+    </tfoot>
+  </table>
+</div>
+
+<a href="/grns" class="btn btn-outline-secondary">Back to list</a>
+
+<%- include('../partials/footer') %>

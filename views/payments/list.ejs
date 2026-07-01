@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Payments</h3>
+  <a href="/payments/new" class="btn btn-dark">+ Record Payment</a>
+</div>
+
+<div class="table-responsive p-2">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Ref</th><th>Date</th><th>Vendor</th><th>Invoice</th><th class="text-end">Amount</th><th>Mode</th><th>UTR</th><th></th></tr></thead>
+    <tbody>
+      <% payments.forEach(function(p){ %>
+      <tr>
+        <td><%= p.paymentRef %></td>
+        <td><%= p.paymentDate.toLocaleDateString('en-IN') %></td>
+        <td><%= p.vendor ? p.vendor.name : '-' %></td>
+        <td><%= p.invoice ? p.invoice.invoiceNumber : '-' %></td>
+        <td class="text-end">₹<%= p.amount.toLocaleString('en-IN') %></td>
+        <td><%= p.mode %></td>
+        <td><%= p.utrNumber || '-' %></td>
+        <td>
+          <a href="/payments/<%= p._id %>/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <form action="/payments/<%= p._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete payment <%= p.paymentRef %>? This will restore the invoice balance. This cannot be undone.');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+      <% if (payments.length === 0) { %>
+      <tr><td colspan="8" class="text-muted text-center py-4">No payments recorded yet.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

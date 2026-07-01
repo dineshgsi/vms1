@@ -1,0 +1,72 @@
+<%- include('../partials/header') %>
+
+<h3 class="mb-4">Record Vendor Invoice</h3>
+
+<form method="POST" action="/invoices" class="card card-kpi p-4">
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <label class="form-label">Linked GRN *</label>
+      <select name="grn" id="grnSelect" class="form-select" required>
+        <option value="">Select GRN</option>
+        <% grns.forEach(function(g){ %>
+        <option value="<%= g._id %>"
+          data-po-grand="<%= g.purchaseOrder ? g.purchaseOrder.grandTotal : 0 %>"
+          data-grn-basic="<%= g.totalAmount %>"
+          data-grn-tax="<%= g.taxAmount %>"
+          data-grn-grand="<%= g.grandTotal %>">
+          <%= g.grnNumber %> — <%= g.vendor.name %> (₹<%= g.grandTotal.toLocaleString('en-IN') %> incl. tax)
+        </option>
+        <% }) %>
+      </select>
+      <div class="form-text" id="matchHint"></div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Vendor Invoice Number *</label>
+      <input type="text" name="invoiceNumber" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Invoice Date</label>
+      <input type="date" name="invoiceDate" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Due Date (optional — auto-calculated from vendor terms if left blank)</label>
+      <input type="date" name="dueDate" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Basic Amount *</label>
+      <input type="number" step="0.01" name="basicAmount" id="basicAmount" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Tax (GST) Amount</label>
+      <input type="number" step="0.01" name="taxAmount" class="form-control" value="0">
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Remarks</label>
+    <textarea name="remarks" class="form-control" rows="2"></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-dark">Save Invoice</button>
+  <a href="/invoices" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+<script>
+  const grnSelect = document.getElementById('grnSelect');
+  const basicAmount = document.getElementById('basicAmount');
+  const matchHint = document.getElementById('matchHint');
+
+  grnSelect.addEventListener('change', () => {
+    const opt = grnSelect.selectedOptions[0];
+    if (!opt || !opt.value) { matchHint.textContent = ''; return; }
+    const grnBasic = parseFloat(opt.dataset.grnBasic);
+    const grnTax = parseFloat(opt.dataset.grnTax);
+    const grnGrand = parseFloat(opt.dataset.grnGrand);
+    const poGrand = parseFloat(opt.dataset.poGrand);
+    basicAmount.value = grnBasic.toFixed(2);
+    document.querySelector('input[name="taxAmount"]').value = grnTax.toFixed(2);
+    matchHint.textContent = `PO total (incl. tax): ₹${poGrand.toLocaleString('en-IN')} | GRN total (incl. tax): ₹${grnGrand.toLocaleString('en-IN')}. The system will 3-way match this against your invoice total (basic + tax) when you save.`;
+  });
+</script>
+
+<%- include('../partials/footer') %>
